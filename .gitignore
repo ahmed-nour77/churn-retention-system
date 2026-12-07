@@ -5,3 +5,4 @@ mlruns/
 *.db
 models/*.pkl
 data/processed/*.csv
+data/processed/model/
