@@ -1,0 +1,10 @@
+period,plan_type,avg_monthly_churn_pct
+1) Jan-Jun 2024 (before),Basic,2.62
+2) Jul-Sep 2024 (after increase),Basic,3.2
+3) Oct-Dec 2024 (later),Basic,2.58
+1) Jan-Jun 2024 (before),Premium,1.96
+2) Jul-Sep 2024 (after increase),Premium,3.55
+3) Oct-Dec 2024 (later),Premium,1.75
+1) Jan-Jun 2024 (before),Standard,2.31
+2) Jul-Sep 2024 (after increase),Standard,4.02
+3) Oct-Dec 2024 (later),Standard,2.12

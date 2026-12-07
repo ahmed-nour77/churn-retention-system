@@ -1,0 +1,5 @@
+tickets_last_90d,customers,churn_rate_pct
+0 tickets,8083,39.9
+1 ticket,3056,49.3
+2 tickets,698,59.9
+3+ tickets,163,76.7

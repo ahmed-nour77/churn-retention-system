@@ -1,0 +1,2 @@
+total_customers,churned_customers,active_customers,churn_rate_pct,avg_tenure_months,active_mrr_usd
+12000,5273,6727,43.9,16.6,112743.0

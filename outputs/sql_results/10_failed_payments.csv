@@ -1,0 +1,6 @@
+payment_method,customers,pct_with_failed_payment,churn_rate_pct
+Unknown,16,0.0,50.0
+E-Wallet,3033,41.9,46.7
+PayPal,1832,15.3,44.4
+Debit Card,2929,30.2,42.7
+Credit Card,4190,21.1,42.6

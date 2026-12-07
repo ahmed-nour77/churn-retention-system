@@ -1,0 +1,4 @@
+current_plan,customers,churned,churn_rate_pct,avg_price
+Basic,4267,1977,46.3,9.99
+Standard,4712,2127,45.1,16.9
+Premium,3021,1169,38.7,24.26
