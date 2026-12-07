@@ -1,0 +1,16 @@
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+plotly
+dash
+dash-bootstrap-components
+sqlalchemy
+jupyter
+faker
+mlflow
+fastapi
+uvicorn
+joblib
+xgboost
