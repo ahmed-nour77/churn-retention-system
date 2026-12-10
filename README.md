@@ -271,6 +271,36 @@ Run the notebooks in `notebooks/` (in order) for the full explanations and chart
 Everything is reproducible: the data generator uses a fixed seed.
 
 
+## Experiment tracking and model serving
+
+**MLflow** - every model run is logged with its hyperparameters, validation and test metrics,
+and the comparison tables; the winner is refit on the latest data and registered as
+`churn-model` with the alias `champion`.
+
+```bash
+python src/track_mlflow.py
+mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000     # http://127.0.0.1:5000
+```
+
+![MLflow comparison](reports/figures/mlflow_compare.png)
+
+**FastAPI** - a prediction service with automatic input validation and interactive docs.
+
+```bash
+python -m uvicorn api.main:app                                     # http://127.0.0.1:8000/docs
+```
+
+| Endpoint | What it returns |
+|---|---|
+| `GET /customers/{customer_id}` | churn probability, risk tier and reasons for an active customer |
+| `GET /customers/at-risk?tier=High&limit=20` | the riskiest active customers |
+| `POST /predict` | score one customer from their 34 features |
+| `POST /predict/batch` | score up to 1,000 customers |
+| `GET /model`, `GET /health` | model metadata and status |
+
+To serve the model from the MLflow registry instead of the joblib file: `set MODEL_SOURCE=mlflow`.
+
+![API docs](reports/figures/api_docs.png)
 
 \## Limitations
 
