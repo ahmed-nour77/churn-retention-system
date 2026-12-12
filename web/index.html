@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetainLens - Will this customer stay?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --velvet:#241038; --velvet-2:#3A1A5C; --plum:#5B2A86;
+  --butter:#FFC857; --butter-soft:#FFF1CF;
+  --teal:#13A89E; --teal-soft:#DDF5F2;
+  --coral:#F2545B; --coral-soft:#FDE3E4;
+  --paper:#FAF7FD; --card:#FFFFFF; --ink:#1E1530; --muted:#6B6280; --line:#E6E0EE;
+  --display:"Bricolage Grotesque","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --body:"Figtree","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------------- hero ---------------- */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 10%,var(--plum) 0%,var(--velvet-2) 38%,var(--velvet) 75%);color:#fff;padding-bottom:150px}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:60px;background:linear-gradient(transparent,rgba(36,16,56,.35))}
+.nav{max-width:1180px;margin:0 auto;padding:22px 28px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;color:#fff;text-decoration:none}
+.nav a.link{color:#E7DDF3;text-decoration:none;font-size:15px}
+.nav a.link:hover{color:var(--butter)}
+.hero-in{max-width:1180px;margin:0 auto;padding:34px 28px 0;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;position:relative;z-index:2}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,5vw,62px);line-height:1;letter-spacing:-.035em;margin:0 0 20px}
+.hero h1 .line2{display:block;color:var(--butter)}
+.hero p{font-size:18px;color:#E7DDF3;max-width:46ch;margin:0 0 28px}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--butter);color:var(--velvet);font-weight:700;padding:14px 26px;border-radius:999px;text-decoration:none;font-size:16px;box-shadow:0 10px 30px rgba(255,200,87,.25)}
+.cta:hover{background:#FFD47A}
+.cta svg{transition:transform .2s}
+.cta:hover svg{transform:translateY(2px)}
+.hero-art{width:100%;max-width:520px;justify-self:end}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;z-index:1}
+.b1{width:320px;height:320px;background:radial-gradient(circle,#7B3FB0,transparent 70%);left:-120px;top:120px}
+.b2{width:220px;height:220px;background:radial-gradient(circle,rgba(19,168,158,.55),transparent 70%);right:6%;bottom:40px}
+.float{animation:float 6s ease-in-out infinite}
+.float.d2{animation-delay:-2s}.float.d3{animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-10px)}}
+
+/* ---------------- predictor ---------------- */
+.wrap{max-width:1180px;margin:-110px auto 0;padding:0 28px 40px;position:relative;z-index:3}
+.predictor{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+form{background:var(--card);border-radius:28px;box-shadow:0 30px 60px -20px rgba(36,16,56,.28);overflow:hidden}
+.form-head{padding:26px 32px 8px}
+.form-head h2{font-family:var(--display);font-size:26px;letter-spacing:-.02em;margin:0}
+.form-head p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.group{padding:22px 32px;border-top:1px solid var(--line)}
+.group-title{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.group-title .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.group-title h3{font-family:var(--display);font-size:18px;margin:0;letter-spacing:-.01em}
+.group-title span{display:block;font-size:13px;color:var(--muted);font-family:var(--body)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px}
+.f label,.f .lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted);margin-bottom:8px}
+.f output{font-weight:600;color:var(--ink);font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{border:1.5px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer;transition:background .15s,border-color .15s}
+.pills button:hover{border-color:var(--plum)}
+.pills button[aria-pressed="true"]{background:var(--velvet);border-color:var(--velvet);color:#fff}
+input[type=range]{width:100%;accent-color:var(--plum);height:24px}
+select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.stepper button{width:40px;height:38px;border:0;background:var(--paper);font-size:20px;cursor:pointer}
+.stepper button:hover{background:var(--butter-soft)}
+.stepper span{min-width:46px;text-align:center;font-weight:600}
+details{border-top:1px solid var(--line)}
+summary{padding:18px 32px;cursor:pointer;color:var(--plum);font-weight:600;list-style:none}
+summary::before{content:"+";display:inline-block;width:20px}
+details[open] summary::before{content:"-"}
+details .grid{padding:0 32px 22px}
+.submit{padding:22px 32px 28px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.go{border:0;background:var(--velvet);color:#fff;font-weight:700;font-size:17px;padding:15px 34px;border-radius:999px;cursor:pointer;box-shadow:0 10px 24px -8px rgba(36,16,56,.6)}
+.go:hover{background:var(--plum)}
+.go:disabled{opacity:.6;cursor:wait}
+.ex{border:1.5px dashed var(--line);background:transparent;padding:10px 16px;border-radius:999px;font-size:14px;cursor:pointer;color:var(--muted)}
+.ex:hover{border-color:var(--plum);color:var(--plum)}
+
+/* result */
+.result{position:sticky;top:20px;background:var(--card);border-radius:28px;box-shadow:0 30px 60px -20px rgba(36,16,56,.28);overflow:hidden;text-align:center}
+.result .scene{height:170px;display:grid;place-items:center;background:var(--butter-soft);transition:background .4s}
+.result.stay .scene{background:var(--teal-soft)}
+.result.leave .scene{background:var(--coral-soft)}
+.scene svg{height:140px}
+.result .body{padding:20px 26px 26px}
+.verdict{font-family:var(--display);font-weight:800;font-size:40px;letter-spacing:-.03em;line-height:1.05;margin:4px 0 6px}
+.result.stay .verdict{color:var(--teal)}
+.result.leave .verdict{color:var(--coral)}
+.result.idle .verdict{font-size:26px;color:var(--ink)}
+.ring{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 4px}
+.ring svg circle{transition:stroke-dashoffset .8s cubic-bezier(.2,.9,.2,1),stroke .4s}
+.ring .num{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.02em;line-height:1}
+.ring .cap{font-size:13px;color:var(--muted);text-align:left;max-width:12ch;line-height:1.3}
+.why{text-align:left;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.why h4{margin:0 0 8px;font-family:var(--display);font-size:16px}
+.why ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.why li{display:flex;align-items:center;gap:10px;font-size:15px}
+.why li i{width:8px;height:8px;border-radius:50%;flex:none}
+.idle-text{color:var(--muted);font-size:15px;margin:0}
+.err{color:var(--coral);font-size:14px;margin-top:12px}
+
+/* signals strip */
+.signals{max-width:1180px;margin:30px auto 0;padding:0 28px 70px}
+.signals h2{font-family:var(--display);font-size:30px;letter-spacing:-.02em;margin:0 0 6px}
+.signals > p{color:var(--muted);margin:0 0 26px;max-width:62ch}
+.sig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.sig{background:var(--card);border-radius:22px;padding:22px;border:1px solid var(--line)}
+.sig svg{width:54px;height:54px;margin-bottom:12px}
+.sig h3{font-family:var(--display);font-size:18px;margin:0 0 6px;letter-spacing:-.01em}
+.sig p{margin:0;color:var(--muted);font-size:15px}
+footer{background:var(--velvet);color:#CBBDDD;font-size:14px}
+footer .in{max-width:1180px;margin:0 auto;padding:26px 28px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:var(--butter)}
+
+@media (max-width:980px){
+  .hero-in{grid-template-columns:1fr}
+  .hero-art{justify-self:center;max-width:420px}
+  .predictor{grid-template-columns:1fr}
+  .result{position:static}
+  .sig-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .grid{grid-template-columns:1fr}
+  .group,.form-head,.submit,summary{padding-left:20px;padding-right:20px}
+  details .grid{padding:0 20px 20px}
+  .wrap,.signals,.nav,.hero-in{padding-left:16px;padding-right:16px}
+  .sig-grid{grid-template-columns:1fr}
+  .hero{padding-bottom:130px}
+  .nav a.link{display:none}
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="nav">
+    <a class="logo" href="#">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="15" fill="none" stroke="#FFC857" stroke-width="3"/>
+        <circle cx="17" cy="17" r="8" fill="#13A89E"/><circle cx="20" cy="14" r="2.5" fill="#fff"/>
+      </svg>
+      RetainLens
+    </a>
+    <a class="link" href="#how">What the model looks at</a>
+  </div>
+  <div class="hero-in">
+    <div>
+      <h1>Know who is leaving <span class="line2">before they cancel.</span></h1>
+      <p>Describe a subscriber and get an instant answer: will they stay with us, or cancel in the next 90 days? Then see exactly what is pushing them away.</p>
+      <a class="cta" href="#predict">Check a customer
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v11M4 9.5 9 14l5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <!-- illustration: a living room screen with viewers drifting away -->
+    <svg class="hero-art" viewBox="0 0 520 400" role="img" aria-label="Illustration of a TV screen with a play button and customers around it">
+      <ellipse cx="260" cy="360" rx="220" ry="22" fill="#1A0B2B" opacity=".55"/>
+      <!-- screen -->
+      <rect x="90" y="40" width="340" height="220" rx="26" fill="#1A0B2B"/>
+      <rect x="104" y="54" width="312" height="192" rx="16" fill="url(#scr)"/>
+      <circle cx="260" cy="150" r="42" fill="#FFC857"/>
+      <path d="M248 128v44l36-22z" fill="#241038"/>
+      <rect x="130" y="214" width="260" height="8" rx="4" fill="#ffffff" opacity=".25"/>
+      <rect x="130" y="214" width="150" height="8" rx="4" fill="#FFC857"/>
+      <rect x="235" y="260" width="50" height="40" fill="#1A0B2B"/>
+      <rect x="190" y="298" width="140" height="14" rx="7" fill="#1A0B2B"/>
+      <!-- staying viewer on a sofa -->
+      <g class="float">
+        <rect x="18" y="292" width="150" height="46" rx="18" fill="#13A89E"/>
+        <rect x="10" y="276" width="34" height="62" rx="14" fill="#0E8A82"/>
+        <rect x="142" y="276" width="34" height="62" rx="14" fill="#0E8A82"/>
+        <circle cx="92" cy="246" r="20" fill="#FFD9B8"/>
+        <path d="M66 300c0-28 12-38 26-38s26 10 26 38z" fill="#FFC857"/>
+        <circle cx="92" cy="238" r="20" fill="none"/>
+        <path d="M72 240a20 20 0 0 1 40 0" fill="#3A1A5C"/>
+      </g>
+      <!-- leaving viewer walking out of a door -->
+      <g class="float d2">
+        <rect x="420" y="190" width="78" height="150" rx="8" fill="#F2545B"/>
+        <rect x="430" y="200" width="58" height="130" rx="4" fill="#1A0B2B"/>
+        <circle cx="474" cy="266" r="4" fill="#FFC857"/>
+        <circle cx="390" cy="236" r="16" fill="#FFD9B8"/>
+        <path d="M374 232a16 16 0 0 1 32 0" fill="#5B2A86"/>
+        <path d="M376 300c0-30 8-46 14-46s14 16 14 46z" fill="#F2545B"/>
+        <path d="M384 300l-8 34M396 300l10 34" stroke="#1A0B2B" stroke-width="8" stroke-linecap="round"/>
+        <path d="M404 268l18-8" stroke="#FFD9B8" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <!-- floating badges -->
+      <g class="float d3">
+        <rect x="18" y="70" width="118" height="44" rx="22" fill="#fff"/>
+        <circle cx="42" cy="92" r="11" fill="#13A89E"/><path d="M37 92l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="60" y="97" font-family="Figtree,sans-serif" font-size="15" font-weight="600" fill="#241038">Will stay</text>
+      </g>
+      <g class="float">
+        <rect x="392" y="96" width="122" height="44" rx="22" fill="#fff"/>
+        <circle cx="416" cy="118" r="11" fill="#F2545B"/><path d="M411 113l10 10M421 113l-10 10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="434" y="123" font-family="Figtree,sans-serif" font-size="15" font-weight="600" fill="#241038">Will leave</text>
+      </g>
+      <defs><linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2A86"/><stop offset="1" stop-color="#13A89E"/></linearGradient></defs>
+    </svg>
+  </div>
+</section>
+
+<div class="wrap" id="predict">
+  <div class="predictor">
+    <form id="f" novalidate>
+      <div class="form-head">
+        <h2>Tell us about the customer</h2>
+        <p>Choose the options that match, then press Predict.</p>
+      </div>
+
+      <div class="group">
+        <div class="group-title">
+          <div class="ico" style="background:var(--butter-soft)"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="4" width="16" height="15" rx="3" fill="none" stroke="#241038" stroke-width="2"/><path d="M3 9h16M7 2v4M15 2v4" stroke="#241038" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div><h3>Subscription</h3><span>Their plan and how long they have been with us</span></div>
+        </div>
+        <div class="grid">
+          <div class="f"><span class="lbl">Contract</span><div class="pills" data-pills="contract_type"></div></div>
+          <div class="f"><span class="lbl">Plan</span><div class="pills" data-pills="plan_type"></div></div>
+          <div class="f"><span class="lbl">Customer type</span><div class="pills" data-pills="customer_type"></div></div>
+          <div class="f"><span class="lbl">Auto-renew</span><div class="pills" data-pills="auto_renew"></div></div>
+          <div class="f"><label for="tenure_months">Months as a customer <output id="o_tenure_months"></output></label><input type="range" id="tenure_months" min="0" max="60" step="1"></div>
+          <div class="f"><label for="months_to_renewal">Months until next renewal <output id="o_months_to_renewal"></output></label><input type="range" id="months_to_renewal" min="0" max="12" step="1"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">
+          <div class="ico" style="background:var(--teal-soft)"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="4" width="18" height="12" rx="3" fill="none" stroke="#0E8A82" stroke-width="2"/><path d="M9 7.5v5l4-2.5z" fill="#0E8A82"/><path d="M7 20h8" stroke="#0E8A82" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div><h3>Viewing</h3><span>How much they have been watching lately</span></div>
+        </div>
+        <div class="grid">
+          <div class="f"><label for="hours_last_month">Hours watched last month <output id="o_hours_last_month"></output></label><input type="range" id="hours_last_month" min="0" max="40" step="0.5"></div>
+          <div class="f"><label for="hours_3m">Average hours per month (last 3) <output id="o_hours_3m"></output></label><input type="range" id="hours_3m" min="0" max="40" step="0.5"></div>
+          <div class="f"><label for="active_days_3m">Days they watch per month <output id="o_active_days_3m"></output></label><input type="range" id="active_days_3m" min="0" max="30" step="1"></div>
+          <div class="f"><label for="usage_change">Compared with 3 months earlier <output id="o_usage_change"></output></label><input type="range" id="usage_change" min="-100" max="100" step="5"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">
+          <div class="ico" style="background:var(--coral-soft)"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 5h14v9H9l-4 4v-4H4z" fill="none" stroke="#C93B42" stroke-width="2" stroke-linejoin="round"/><path d="M8 9.5h6" stroke="#C93B42" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div><h3>Support and payments</h3><span>What happened in the last 90 days</span></div>
+        </div>
+        <div class="grid">
+          <div class="f"><span class="lbl">Support tickets</span><div class="stepper" data-step="tickets_90d" data-max="10"></div></div>
+          <div class="f"><span class="lbl">Failed payments</span><div class="stepper" data-step="failed_payments_90d" data-max="5"></div></div>
+          <div class="f"><label for="satisfaction_90d">Satisfaction with support</label>
+            <select id="satisfaction_90d"><option value="">No rating given</option><option value="1">1 - Very unhappy</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5 - Very happy</option></select></div>
+          <div class="f"><label for="payment_method">Payment method</label><select id="payment_method"></select></div>
+        </div>
+      </div>
+
+      <details>
+        <summary>More about the customer</summary>
+        <div class="grid">
+          <div class="f"><label for="age">Age <output id="o_age"></output></label><input type="range" id="age" min="16" max="80" step="1"></div>
+          <div class="f"><label for="acquisition_channel">How they joined</label><select id="acquisition_channel"></select></div>
+          <div class="f"><label for="primary_device">Main device</label><select id="primary_device"></select></div>
+          <div class="f"><label for="region">Region</label><select id="region"></select></div>
+          <div class="f"><label for="gender">Gender</label><select id="gender"></select></div>
+          <div class="f"><label for="had_promo">Joined with a 50% promo</label><select id="had_promo"><option value="0">No</option><option value="1">Yes</option></select></div>
+        </div>
+      </details>
+
+      <div class="submit">
+        <button class="go" type="submit" id="go">Predict</button>
+        <button class="ex" type="button" data-example="leave">Try a customer who is drifting away</button>
+        <button class="ex" type="button" data-example="stay">Try a loyal customer</button>
+      </div>
+    </form>
+
+    <aside class="result idle" id="result" aria-live="polite">
+      <div class="scene" id="scene"></div>
+      <div class="body">
+        <div class="verdict" id="verdict">Ready when you are</div>
+        <p class="idle-text" id="idle">Fill in the customer's details and press Predict to see whether they will stay.</p>
+        <div class="ring" id="ring" hidden>
+          <svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true">
+            <circle cx="43" cy="43" r="36" fill="none" stroke="#EEE8F4" stroke-width="10"/>
+            <circle id="arc" cx="43" cy="43" r="36" fill="none" stroke="#13A89E" stroke-width="10" stroke-linecap="round"
+                    stroke-dasharray="226.2" stroke-dashoffset="226.2" transform="rotate(-90 43 43)"/>
+          </svg>
+          <div><div class="num" id="num">0%</div><div class="cap">chance of cancelling in 90 days</div></div>
+        </div>
+        <div class="why" id="why" hidden></div>
+        <div class="err" id="err"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<section class="signals" id="how">
+  <h2>What the model looks at</h2>
+  <p>The model learned from five years of subscribers. These are the signals that tell it most about who is about to leave.</p>
+  <div class="sig-grid">
+    <div class="sig">
+      <svg viewBox="0 0 54 54" aria-hidden="true"><rect width="54" height="54" rx="16" fill="#DDF5F2"/><path d="M12 18l10 10 7-6 12 13" fill="none" stroke="#0E8A82" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 35h7v-7" fill="none" stroke="#0E8A82" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>A drop in viewing</h3><p>People who are about to cancel usually stop watching three to five months before they leave.</p>
+    </div>
+    <div class="sig">
+      <svg viewBox="0 0 54 54" aria-hidden="true"><rect width="54" height="54" rx="16" fill="#FFF1CF"/><rect x="14" y="14" width="26" height="26" rx="5" fill="none" stroke="#A97400" stroke-width="3"/><path d="M14 22h26M21 11v6M33 11v6" stroke="#A97400" stroke-width="3" stroke-linecap="round"/></svg>
+      <h3>The contract</h3><p>Monthly subscribers leave five times more often than customers on an annual plan.</p>
+    </div>
+    <div class="sig">
+      <svg viewBox="0 0 54 54" aria-hidden="true"><rect width="54" height="54" rx="16" fill="#FDE3E4"/><path d="M14 16h26v15H25l-7 6v-6h-4z" fill="none" stroke="#C93B42" stroke-width="3" stroke-linejoin="round"/><path d="M21 23.5h12" stroke="#C93B42" stroke-width="3" stroke-linecap="round"/></svg>
+      <h3>Support problems</h3><p>Customers with three or more support tickets in 90 days almost always cancel.</p>
+    </div>
+    <div class="sig">
+      <svg viewBox="0 0 54 54" aria-hidden="true"><rect width="54" height="54" rx="16" fill="#EDE4F7"/><rect x="12" y="17" width="30" height="20" rx="4" fill="none" stroke="#5B2A86" stroke-width="3"/><path d="M12 23h30" stroke="#5B2A86" stroke-width="3"/><path d="M33 31l5 5M38 31l-5 5" stroke="#C93B42" stroke-width="3" stroke-linecap="round"/></svg>
+      <h3>Failed payments</h3><p>A payment that does not go through often turns into a lost customer if nobody follows up.</p>
+    </div>
+  </div>
+</section>
+
+<footer><div class="in"><span>RetainLens, a churn prediction tool for StreamCo's retention team.</span><a href="/docs" target="_blank" rel="noopener">API documentation</a></div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const OPTIONS = {
+  contract_type: ["Monthly", "Quarterly", "Annual"], plan_type: ["Basic", "Standard", "Premium"],
+  customer_type: ["Individual", "Family", "Student"], auto_renew: [["1", "On"], ["0", "Off"]],
+  payment_method: ["Credit Card", "Debit Card", "E-Wallet", "PayPal"],
+  acquisition_channel: ["Organic", "Paid Ads", "Referral", "Social Media", "Partner"],
+  primary_device: ["Mobile", "Smart TV", "Web", "Tablet"],
+  region: ["Cairo", "Giza", "Alexandria", "Delta", "Canal", "Upper Egypt"], gender: ["Female", "Male"],
+};
+const PRICE = {Basic: 9.99, Standard: 17.99, Premium: 25.99};
+const TERM = {Monthly: 1, Quarterly: 3, Annual: 12};
+const DEFAULTS = {contract_type: "Monthly", plan_type: "Standard", customer_type: "Individual", auto_renew: "1",
+  tenure_months: 12, months_to_renewal: 1, hours_last_month: 9, hours_3m: 9, active_days_3m: 15, usage_change: 0,
+  tickets_90d: 0, failed_payments_90d: 0, satisfaction_90d: "", payment_method: "Credit Card", age: 34,
+  acquisition_channel: "Organic", primary_device: "Mobile", region: "Cairo", gender: "Female", had_promo: "0"};
+const EXAMPLES = {
+  leave: {contract_type: "Monthly", plan_type: "Standard", customer_type: "Student", auto_renew: "1", tenure_months: 6,
+    months_to_renewal: 1, hours_last_month: 0.5, hours_3m: 1.5, active_days_3m: 3, usage_change: -80, tickets_90d: 2,
+    failed_payments_90d: 0, satisfaction_90d: "3", age: 21, acquisition_channel: "Paid Ads"},
+  stay: {contract_type: "Annual", plan_type: "Premium", customer_type: "Family", auto_renew: "1", tenure_months: 30,
+    months_to_renewal: 6, hours_last_month: 13, hours_3m: 12, active_days_3m: 20, usage_change: 5, tickets_90d: 0,
+    failed_payments_90d: 0, satisfaction_90d: "", age: 41, acquisition_channel: "Referral", primary_device: "Smart TV"},
+};
+let v = {...DEFAULTS};
+
+/* ---- build the controls ---- */
+document.querySelectorAll("[data-pills]").forEach(el => {
+  const key = el.dataset.pills;
+  el.setAttribute("role", "group");
+  el.innerHTML = OPTIONS[key].map(o => { const [val, txt] = Array.isArray(o) ? o : [o, o];
+    return `<button type="button" data-v="${val}" aria-pressed="false">${txt}</button>`; }).join("");
+  el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    v[key] = b.dataset.v;
+    if (key === "contract_type") v.months_to_renewal = Math.min(v.months_to_renewal, TERM[v.contract_type]);
+    paint(); });
+});
+["payment_method", "acquisition_channel", "primary_device", "region", "gender"].forEach(k => {
+  $(k).innerHTML = OPTIONS[k].map(o => `<option>${o}</option>`).join("");
+});
+["payment_method", "acquisition_channel", "primary_device", "region", "gender", "had_promo", "satisfaction_90d"].forEach(k =>
+  $(k).addEventListener("change", e => { v[k] = e.target.value;
+    if (k === "satisfaction_90d" && e.target.value && v.tickets_90d === 0) v.tickets_90d = 1; paint(); }));
+const UNITS = {tenure_months: x => x + (x === 1 ? " month" : " months"), months_to_renewal: x => x + (x === 1 ? " month" : " months"),
+  hours_last_month: x => x + " h", hours_3m: x => x + " h", active_days_3m: x => x + " days", age: x => x + " years",
+  usage_change: x => x === 0 ? "the same" : (x > 0 ? "+" : "") + x + "%"};
+Object.keys(UNITS).forEach(k => $(k).addEventListener("input", e => { v[k] = Number(e.target.value); paint(); }));
+document.querySelectorAll("[data-step]").forEach(el => {
+  const key = el.dataset.step, max = Number(el.dataset.max);
+  el.innerHTML = `<button type="button" aria-label="Fewer">-</button><span></span><button type="button" aria-label="More">+</button>`;
+  el.children[0].onclick = () => { v[key] = Math.max(0, v[key] - 1); if (key === "tickets_90d" && !v[key]) v.satisfaction_90d = ""; paint(); };
+  el.children[2].onclick = () => { v[key] = Math.min(max, v[key] + 1); paint(); };
+});
+
+function paint() {
+  document.querySelectorAll("[data-pills]").forEach(el =>
+    [...el.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === String(v[el.dataset.pills])))));
+  $("months_to_renewal").max = TERM[v.contract_type];
+  Object.entries(UNITS).forEach(([k, f]) => { $(k).value = v[k]; $("o_" + k).textContent = f(Number(v[k])); });
+  ["payment_method", "acquisition_channel", "primary_device", "region", "gender", "had_promo", "satisfaction_90d"].forEach(k => $(k).value = v[k]);
+  document.querySelectorAll("[data-step]").forEach(el => el.children[1].textContent = v[el.dataset.step]);
+}
+
+/* ---- turn the form into the 34 model features ---- */
+function features() {
+  const t = v.tickets_90d, sat = v.satisfaction_90d, promo = Number(v.had_promo);
+  return {
+    contract_type: v.contract_type, plan_type: v.plan_type, customer_type: v.customer_type,
+    acquisition_channel: v.acquisition_channel, primary_device: v.primary_device, region: v.region,
+    gender: v.gender, payment_method: v.payment_method,
+    tenure_months: v.tenure_months, age: v.age, age_missing: 0, monthly_price: PRICE[v.plan_type],
+    auto_renew: Number(v.auto_renew), had_promo: promo, months_since_promo_end: promo ? Math.max(-3, v.tenure_months - 3) : -1,
+    months_to_renewal: Math.min(v.months_to_renewal, TERM[v.contract_type]), plan_changes: 0, downgraded_90d: 0,
+    hours_last_month: v.hours_last_month, hours_3m: v.hours_3m, active_days_3m: v.active_days_3m,
+    sessions_3m: Math.round(v.active_days_3m * 22) / 10, zero_usage_months_3m: v.active_days_3m === 0 ? 3 : 0,
+    usage_trend: Math.max(0, 1 + v.usage_change / 100),
+    tickets_90d: t, tickets_30d: Math.min(t, Math.ceil(t / 2)), technical_tickets_90d: Math.round(t * 0.4),
+    billing_tickets_90d: Math.round(t * 0.3), unresolved_tickets_90d: 0, avg_resolution_hours_90d: t ? 18 : null,
+    satisfaction_90d: sat ? Number(sat) : null, rated_90d: sat ? 1 : 0,
+    failed_payments_90d: v.failed_payments_90d, failed_payments_total: v.failed_payments_90d,
+  };
+}
+
+/* ---- result scenes (original illustrations) ---- */
+const SCENES = {
+  idle: `<svg viewBox="0 0 220 140" aria-hidden="true"><rect x="40" y="18" width="140" height="88" rx="14" fill="#241038"/><rect x="50" y="28" width="120" height="68" rx="8" fill="#5B2A86"/>
+    <circle cx="110" cy="62" r="18" fill="#FFC857"/><path d="M104 52v20l16-10z" fill="#241038"/><rect x="96" y="106" width="28" height="14" fill="#241038"/><rect x="76" y="120" width="68" height="8" rx="4" fill="#241038"/></svg>`,
+  stay: `<svg viewBox="0 0 220 140" aria-hidden="true"><rect x="30" y="78" width="160" height="40" rx="16" fill="#13A89E"/><rect x="22" y="64" width="30" height="56" rx="12" fill="#0E8A82"/>
+    <rect x="168" y="64" width="30" height="56" rx="12" fill="#0E8A82"/><circle cx="90" cy="44" r="16" fill="#FFD9B8"/><path d="M74 40a16 16 0 0 1 32 0" fill="#241038"/>
+    <path d="M70 86c0-22 9-30 20-30s20 8 20 30z" fill="#FFC857"/><circle cx="134" cy="50" r="13" fill="#FFD9B8"/><path d="M121 47a13 13 0 0 1 26 0" fill="#5B2A86"/>
+    <path d="M118 86c0-18 7-24 16-24s16 6 16 24z" fill="#F2545B"/><path d="M160 20c6-8 18-4 16 6-2 8-16 16-16 16s-14-8-16-16c-2-10 10-14 16-6z" fill="#F2545B"/></svg>`,
+  leave: `<svg viewBox="0 0 220 140" aria-hidden="true"><rect x="128" y="14" width="70" height="116" rx="8" fill="#F2545B"/><rect x="138" y="24" width="50" height="106" rx="4" fill="#241038"/>
+    <circle cx="178" cy="78" r="4" fill="#FFC857"/><circle cx="96" cy="40" r="14" fill="#FFD9B8"/><path d="M82 37a14 14 0 0 1 28 0" fill="#5B2A86"/>
+    <path d="M82 100c0-30 7-46 14-46s14 16 14 46z" fill="#5B2A86"/><path d="M90 100l-8 28M102 100l10 28" stroke="#241038" stroke-width="8" stroke-linecap="round"/>
+    <path d="M108 68l18-6" stroke="#FFD9B8" stroke-width="7" stroke-linecap="round"/><path d="M30 70h34M52 58l12 12-12 12" stroke="#F2545B" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+};
+$("scene").innerHTML = SCENES.idle;
+
+function show(r) {
+  const leave = r.will_churn, p = r.churn_probability;
+  $("result").className = "result " + (leave ? "leave" : "stay");
+  $("scene").innerHTML = leave ? SCENES.leave : SCENES.stay;
+  $("verdict").textContent = leave ? "Will leave" : "Will stay";
+  $("idle").hidden = true; $("ring").hidden = false;
+  const pc = p * 100;
+  $("num").textContent = (pc < 1 ? "<1" : pc > 99 && pc < 100 ? ">99" : Math.round(pc)) + "%";
+  $("arc").style.stroke = leave ? "var(--coral)" : "var(--teal)";
+  requestAnimationFrame(() => $("arc").style.strokeDashoffset = 226.2 * (1 - Math.max(0.01, p)));
+  if (r.reasons.length) {
+    $("why").hidden = false;
+    $("why").innerHTML = `<h4>${leave ? "Why they are likely to leave" : "Worth keeping an eye on"}</h4><ul>${
+      r.reasons.map(x => `<li><i style="background:${leave ? "var(--coral)" : "var(--butter)"}"></i>${x}</li>`).join("")}</ul>`;
+  } else { $("why").hidden = false; $("why").innerHTML = `<h4>No warning signs</h4><ul><li><i style="background:var(--teal)"></i>This customer looks settled.</li></ul>`; }
+  if (window.innerWidth < 980) $("result").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+async function predict(e) {
+  e?.preventDefault();
+  $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "Predicting...";
+  try {
+    const res = await fetch("/predict", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(features())});
+    const data = await res.json();
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "One of the values was not accepted.");
+    show(data);
+  } catch (err) { $("err").textContent = "Could not get a prediction: " + err.message + " Check that the server is running and try again."; }
+  finally { $("go").disabled = false; $("go").textContent = "Predict"; }
+}
+$("f").addEventListener("submit", predict);
+document.querySelectorAll("[data-example]").forEach(b => b.onclick = () => { v = {...DEFAULTS, ...EXAMPLES[b.dataset.example]}; paint(); predict(); });
+paint();
+</script>
+</body>
+</html>
