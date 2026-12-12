@@ -1,5 +1,5 @@
 promo,auto_renew,customers,churn_rate_pct
-Had 50% promo,Auto-renew OFF,761,54.3
-No promo,Auto-renew OFF,1656,48.6
-Had 50% promo,Auto-renew ON,2991,44.5
-No promo,Auto-renew ON,6592,41.3
+Had 50% promo,Auto-renew OFF,1234,60.5
+No promo,Auto-renew OFF,2782,57.9
+Had 50% promo,Auto-renew ON,5083,54.2
+No promo,Auto-renew ON,10901,49.8

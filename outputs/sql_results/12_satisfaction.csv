@@ -1,5 +1,5 @@
 status,period,rated_tickets,avg_satisfaction,pct_low_scores,avg_resolution_hours
-Churned,Earlier,3111,4.02,8.0,19.9
-Retained,Earlier,11709,3.85,12.1,24.8
-Churned,Last 90 days,2308,3.7,17.7,27.3
-Retained,Last 90 days,1421,4.02,8.2,18.8
+Churned,Earlier,9731,3.92,11.1,22.1
+Retained,Earlier,14327,3.88,11.7,24.7
+Churned,Last 90 days,12780,3.95,10.3,21.5
+Retained,Last 90 days,2416,4.06,7.7,18.5

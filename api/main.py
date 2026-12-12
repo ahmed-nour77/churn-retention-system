@@ -28,7 +28,7 @@ app = FastAPI(
     description=(
         "Predicts the probability that a subscription customer cancels in the **next 90 days**.\n\n"
         f"Model: **{svc.model_name}** (loaded from {svc.source}).\n\n"
-        "- `GET /customers/{customer_id}`: risk of an existing active customer (try `C09499`)\n"
+        "- `GET /customers/{customer_id}`: risk of an existing active customer (try `C17541`)\n"
         "- `GET /customers/at-risk`: the riskiest active customers\n"
         "- `POST /predict`: score a customer from their features (e.g. sent by another system)\n"
     ),
@@ -61,7 +61,7 @@ def at_risk_customers(
 
 @app.get("/customers/{customer_id}", response_model=Prediction, tags=["Customers"])
 def customer_risk(customer_id: str):
-    """Churn risk of an existing active customer, e.g. `C09499`."""
+    """Churn risk of an existing active customer, e.g. `C17541`."""
     result = svc.customer(customer_id)
     if result is None:
         raise HTTPException(status_code=404,

@@ -14,8 +14,10 @@ Then open the MLflow UI:
     mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
 and go to http://127.0.0.1:5000
 """
+import ast
 import inspect
 import json
+import re
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -42,6 +44,30 @@ def setup():
     if mlflow.get_experiment_by_name(EXPERIMENT) is None:
         mlflow.create_experiment(EXPERIMENT, artifact_location=ARTIFACT_ROOT)
     mlflow.set_experiment(EXPERIMENT)
+
+
+def log_champion(model, signature, example, name_arg):
+    """Log and register the model. Newer MLflow saves sklearn models with skops, which refuses
+    object types it has not been told are safe. We trained this model ourselves a moment ago in
+    this same process, so we trust the types it reports and retry with them."""
+    kwargs = dict(sk_model=model, signature=signature, input_example=example,
+                  registered_model_name=REGISTERED_NAME, **name_arg)
+    if "skops_trusted_types" not in inspect.signature(mlflow.sklearn.log_model).parameters:
+        return mlflow.sklearn.log_model(**kwargs)          # older MLflow: plain pickle
+    trusted = ["numpy.dtype", "sklearn.tree._tree.Tree"]
+    for _ in range(3):
+        try:
+            return mlflow.sklearn.log_model(skops_trusted_types=trusted, **kwargs)
+        except Exception as err:                              # noqa: BLE001
+            found = re.search(r"Untrusted types found in the file: (\[[^\]]*\])", str(err))
+            if not found:
+                raise
+            extra = [t for t in ast.literal_eval(found.group(1)) if t not in trusted]
+            if not extra:
+                raise
+            print(f"  trusting our own model's types: {extra}")
+            trusted += extra
+    raise RuntimeError("Could not log the model with skops")
 
 
 def numeric_metrics(row, prefixes=("valid_", "test_")):
@@ -105,14 +131,7 @@ def main():
             example = example.astype({c: float for c in ints})   # integer columns can't hold missing values
             signature = infer_signature(example, final.predict_proba(example)[:, 1])
             name_arg = {"name": "model"} if MLFLOW_3 else {"artifact_path": "model"}
-            # Newer MLflow saves sklearn models with skops, which refuses types it has not been told
-            # are safe. We trained this model ourselves, so we trust its tree structures.
-            # (If a different model wins, the error message lists the types to add here.)
-            extra = {}
-            if "skops_trusted_types" in inspect.signature(mlflow.sklearn.log_model).parameters:
-                extra["skops_trusted_types"] = ["numpy.dtype", "sklearn.tree._tree.Tree"]
-            mlflow.sklearn.log_model(sk_model=final, signature=signature, input_example=example,
-                                     registered_model_name=REGISTERED_NAME, **name_arg, **extra)
+            log_champion(final, signature, example, name_arg)
             champ_id = champ.info.run_id
 
     # ---- point the "champion" alias at the newest version

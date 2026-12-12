@@ -16,7 +16,7 @@ Outputs:
 
 Run from the project root:
     python src/generate_data.py
-    python src/generate_data.py --customers 15000 --seed 7
+    python src/generate_data.py --customers 30000 --seed 7
 """
 import argparse
 import sqlite3
@@ -41,6 +41,13 @@ PRICE_HIKE = {"Basic": 0.0, "Standard": 2.00, "Premium": 3.00}
 OUTAGE_MONTHS = {pd.Period("2025-03", "M"), pd.Period("2025-04", "M")}  # service outage
 CONTRACT_MONTHS = {"Monthly": 1, "Quarterly": 3, "Annual": 12}
 CONTRACT_DISCOUNT = {"Monthly": 0.0, "Quarterly": 0.05, "Annual": 0.15}
+
+# churn behaviour: most customers decide to leave 3-5 months before they cancel and
+# disengage in the meantime (watch much less); a few leave suddenly without warning
+CHURN_SCALE, CHURN_SHIFT = 1.0, 0.7
+SUDDEN_CHURN = 0.05
+INTENT_MONTHS = [3, 4, 4, 5]
+INTENT_DECAY = 0.25
 
 REGIONS = ["Cairo", "Giza", "Alexandria", "Delta", "Canal", "Upper Egypt"]
 REGION_W = [0.32, 0.18, 0.15, 0.17, 0.08, 0.10]
@@ -153,7 +160,7 @@ class Generator:
         mu = ({"Smart TV": 0.62, "Mobile": 0.50, "Web": 0.45, "Tablet": 0.45}[device]
               + {"Family": 0.08, "Student": -0.05, "Individual": 0.0}[ctype]
               + r.normal(0, 0.15))
-        mu = float(np.clip(mu, 0.05, 0.95))
+        mu = float(np.clip(mu, 0.15, 0.95))
         drift = -0.012 if r.random() < 0.25 else 0.0   # some customers slowly disengage
         e = float(np.clip(mu + r.normal(0, 0.1), 0, 1))
 
@@ -161,6 +168,7 @@ class Generator:
         next_bill = 0
         tickets_hist, lowsat_hist = [], []
         downgraded_at = -99
+        intent_left, intent_reason = None, None
         period, m = signup, 0
 
         while period <= DATA_END:
@@ -170,6 +178,8 @@ class Generator:
             # ---------------- engagement & usage
             mu = float(np.clip(mu + drift, 0.02, 0.98))
             e = float(np.clip(0.8 * e + 0.2 * mu + r.normal(0, 0.06) - (0.08 if outage else 0), 0, 1))
+            if intent_left is not None:          # decided to leave: disengages
+                e *= INTENT_DECAY
             active_days = int(r.binomial(30, np.clip(0.9 * e + 0.05, 0, 1)))
             sessions = int(r.poisson(active_days * (1 + 2 * e)))
             hours = round(float(r.gamma(2.0, 6 * e + 0.5) * (active_days / 15 + 0.2)), 1)
@@ -204,7 +214,7 @@ class Generator:
                 next_bill += months
 
             # ---------------- support tickets
-            lam = 0.05 + 0.12 * (1 - e) + (0.40 if failed else 0) + (0.30 if outage else 0) \
+            lam = 0.05 + 0.12 * (1 - e) + (0.40 if intent_left is not None else 0) + (0.40 if failed else 0) + (0.30 if outage else 0) \
                 + (0.12 if has_promo and m == promo_months else 0) + (0.10 if hike_window else 0)
             n_t, lowsat = int(r.poisson(lam)), 0
             for _ in range(n_t):
@@ -280,18 +290,27 @@ class Generator:
             drivers["Switched to Competitor"] = 0.5
             drivers["Other"] = 0.25
 
-            if r.random() < sigmoid(logit):
+            cancel_now = False
+            if intent_left is not None:
+                intent_left -= 1
+                cancel_now = intent_left <= 0
+            elif r.random() < sigmoid(CHURN_SCALE * logit + CHURN_SHIFT):
+                keys = list(drivers)
+                w = np.array([drivers[k] for k in keys])
+                intent_reason = r.choice(keys, p=w / w.sum())
+                if failed or r.random() < SUDDEN_CHURN:
+                    cancel_now = True
+                else:
+                    intent_left = int(r.choice(INTENT_MONTHS))
+
+            if cancel_now:
                 cancel = rand_day(r, period, 1, 28)
                 if r.random() < 0.3:   # some customers contact support before leaving
                     self.tickets.append(dict(ticket_id=self._ticket_id(), customer_id=cid, created_at=cancel,
                                              category="Cancellation", priority="Medium",
                                              resolution_hours=round(float(r.uniform(0.5, 6)), 1),
                                              is_resolved=1, satisfaction_score=None))
-                reason = None
-                if r.random() > 0.4:   # 40% skip the exit survey
-                    keys = list(drivers)
-                    w = np.array([drivers[k] for k in keys])
-                    reason = r.choice(keys, p=w / w.sum())
+                reason = intent_reason if r.random() > 0.4 else None   # 40% skip the exit survey
                 sub.update(end_date=cancel, status="Cancelled", cancellation_reason=reason)
                 return
             period += 1
@@ -361,7 +380,7 @@ def save(tables):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--customers", type=int, default=12000)
+    ap.add_argument("--customers", type=int, default=20000)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 

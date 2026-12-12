@@ -1,30 +1,30 @@
 model,params,valid_pr_auc
-Logistic Regression,"{""C"": 0.01}",0.1881
-Logistic Regression,"{""C"": 0.1}",0.1868
-Logistic Regression,"{""C"": 1.0}",0.1868
-KNN,"{""n_neighbors"": 25, ""weights"": ""uniform""}",0.119
-KNN,"{""n_neighbors"": 25, ""weights"": ""distance""}",0.1338
-KNN,"{""n_neighbors"": 75, ""weights"": ""uniform""}",0.1345
-KNN,"{""n_neighbors"": 75, ""weights"": ""distance""}",0.1452
-KNN,"{""n_neighbors"": 150, ""weights"": ""uniform""}",0.1427
-KNN,"{""n_neighbors"": 150, ""weights"": ""distance""}",0.1492
-Decision Tree,"{""max_depth"": 4, ""min_samples_leaf"": 50}",0.1461
-Decision Tree,"{""max_depth"": 4, ""min_samples_leaf"": 200}",0.1461
-Decision Tree,"{""max_depth"": 6, ""min_samples_leaf"": 50}",0.1637
-Decision Tree,"{""max_depth"": 6, ""min_samples_leaf"": 200}",0.1661
-Decision Tree,"{""max_depth"": 8, ""min_samples_leaf"": 50}",0.1638
-Decision Tree,"{""max_depth"": 8, ""min_samples_leaf"": 200}",0.169
-SVM (RBF),"{""estimator__C"": 0.3, ""estimator__gamma"": ""scale""}",0.1533
-SVM (RBF),"{""estimator__C"": 1.0, ""estimator__gamma"": ""scale""}",0.1488
-Random Forest,"{""max_depth"": 8, ""min_samples_leaf"": 10}",0.1975
-Random Forest,"{""max_depth"": 8, ""min_samples_leaf"": 40}",0.1945
-Random Forest,"{""max_depth"": 14, ""min_samples_leaf"": 10}",0.1956
-Random Forest,"{""max_depth"": 14, ""min_samples_leaf"": 40}",0.2056
-Gradient Boosting,"{""max_depth"": 3, ""l2_regularization"": 0.0}",0.199
-Gradient Boosting,"{""max_depth"": 3, ""l2_regularization"": 1.0}",0.2042
-Gradient Boosting,"{""max_depth"": 5, ""l2_regularization"": 0.0}",0.2035
-Gradient Boosting,"{""max_depth"": 5, ""l2_regularization"": 1.0}",0.2004
-XGBoost,"{""max_depth"": 3, ""scale_pos_weight"": 1.0}",0.1985
-XGBoost,"{""max_depth"": 3, ""scale_pos_weight"": 13.7}",0.2027
-XGBoost,"{""max_depth"": 5, ""scale_pos_weight"": 1.0}",0.1743
-XGBoost,"{""max_depth"": 5, ""scale_pos_weight"": 13.7}",0.1875
+Logistic Regression,"{""C"": 0.01}",0.8061
+Logistic Regression,"{""C"": 0.1}",0.8068
+Logistic Regression,"{""C"": 1.0}",0.8067
+KNN,"{""n_neighbors"": 25, ""weights"": ""uniform""}",0.6767
+KNN,"{""n_neighbors"": 25, ""weights"": ""distance""}",0.6943
+KNN,"{""n_neighbors"": 75, ""weights"": ""uniform""}",0.6857
+KNN,"{""n_neighbors"": 75, ""weights"": ""distance""}",0.6943
+KNN,"{""n_neighbors"": 150, ""weights"": ""uniform""}",0.6773
+KNN,"{""n_neighbors"": 150, ""weights"": ""distance""}",0.6837
+Decision Tree,"{""max_depth"": 4, ""min_samples_leaf"": 50}",0.6408
+Decision Tree,"{""max_depth"": 4, ""min_samples_leaf"": 200}",0.6412
+Decision Tree,"{""max_depth"": 6, ""min_samples_leaf"": 50}",0.7241
+Decision Tree,"{""max_depth"": 6, ""min_samples_leaf"": 200}",0.7303
+Decision Tree,"{""max_depth"": 8, ""min_samples_leaf"": 50}",0.7651
+Decision Tree,"{""max_depth"": 8, ""min_samples_leaf"": 200}",0.7704
+SVM (RBF),"{""estimator__C"": 0.3, ""estimator__gamma"": ""scale""}",0.716
+SVM (RBF),"{""estimator__C"": 1.0, ""estimator__gamma"": ""scale""}",0.7037
+Random Forest,"{""max_depth"": 8, ""min_samples_leaf"": 10}",0.8197
+Random Forest,"{""max_depth"": 8, ""min_samples_leaf"": 40}",0.8189
+Random Forest,"{""max_depth"": 14, ""min_samples_leaf"": 10}",0.8308
+Random Forest,"{""max_depth"": 14, ""min_samples_leaf"": 40}",0.8246
+Gradient Boosting,"{""max_depth"": 3, ""l2_regularization"": 0.0}",0.8497
+Gradient Boosting,"{""max_depth"": 3, ""l2_regularization"": 1.0}",0.851
+Gradient Boosting,"{""max_depth"": 5, ""l2_regularization"": 0.0}",0.8482
+Gradient Boosting,"{""max_depth"": 5, ""l2_regularization"": 1.0}",0.8481
+XGBoost,"{""max_depth"": 3, ""scale_pos_weight"": 1.0}",0.8543
+XGBoost,"{""max_depth"": 3, ""scale_pos_weight"": 8.7}",0.8521
+XGBoost,"{""max_depth"": 5, ""scale_pos_weight"": 1.0}",0.8534
+XGBoost,"{""max_depth"": 5, ""scale_pos_weight"": 8.7}",0.852

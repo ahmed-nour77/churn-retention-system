@@ -55,7 +55,7 @@ class ChurnService:
 
     def _score(self, df):
         X = df[FEATURES].astype({c: float for c in ["avg_resolution_hours_90d", "satisfaction_90d"]})
-        p = self.pipeline.predict_proba(X)[:, 1]
+        p = self.pipeline.predict_proba(X)[:, 1].astype(float)   # XGBoost returns float32
         out = pd.DataFrame(index=df.index)
         out["churn_probability"] = p.round(4)
         out["will_churn"] = p >= self.threshold
@@ -102,7 +102,7 @@ class ChurnService:
 if __name__ == "__main__":
     svc = ChurnService()
     print(svc.info()["model_name"], "|", svc.source, "| threshold", round(svc.threshold, 3))
-    print(svc.customer("C09499"))
+    print(svc.customer("C17541"))
     print(svc.customer("c00001"))
     print(svc.customer("X999"))
     print([r["customer_id"] for r in svc.at_risk("High", 5)])

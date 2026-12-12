@@ -8,7 +8,7 @@ Method
   1. Each model is a scikit-learn Pipeline (preprocessing + model), so the exact same
      transformations are applied in training and in production.
   2. A small hyperparameter grid per model is fitted on TRAIN and scored on VALID.
-     Selection metric = PR-AUC (average precision): the right metric when only ~5% churn.
+     Selection metric = PR-AUC (average precision): the right metric when only ~10% churn.
   3. The best version of each model is evaluated once on TEST (out-of-time, never used to choose).
   4. The overall winner gets a decision threshold chosen on VALID, is refitted on TRAIN+VALID,
      and is saved with its threshold to models/churn_model.joblib.
@@ -31,7 +31,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassif
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import (average_precision_score, brier_score_loss, f1_score, fbeta_score,
+from sklearn.metrics import (accuracy_score, average_precision_score, balanced_accuracy_score, brier_score_loss, f1_score, fbeta_score,
                              precision_score, recall_score, roc_auc_score)
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline, make_pipeline
@@ -136,14 +136,16 @@ def evaluate(y, p, threshold=None):
          "brier": brier_score_loss(y, p), **top_k_metrics(y, p)}
     if threshold is not None:
         pred = (p >= threshold).astype(int)
-        m.update(threshold=threshold, precision=precision_score(y, pred, zero_division=0),
+        m.update(threshold=threshold, accuracy=accuracy_score(y, pred),
+                 balanced_accuracy=balanced_accuracy_score(y, pred),
+                 precision=precision_score(y, pred, zero_division=0),
                  recall=recall_score(y, pred), f1=f1_score(y, pred), f2=fbeta_score(y, pred, beta=2))
     return {k: round(float(v), 4) for k, v in m.items()}
 
 
-def best_threshold(y, p, beta=2):
-    """Threshold that maximizes F-beta. beta=2 values recall twice as much as precision:
-    missing a churner (lost customer) costs more than an unnecessary retention offer."""
+def best_threshold(y, p, beta=1):
+    """Threshold that maximizes F1 on validation: the best balance between catching churners
+    (recall) and not raising false alarms (precision)."""
     grid = np.unique(np.quantile(p, np.linspace(0.50, 0.995, 200)))
     scores = [fbeta_score(y, (p >= t).astype(int), beta=beta) for t in grid]
     return float(grid[int(np.argmax(scores))])
@@ -222,11 +224,11 @@ def main():
     preds = preds.sort_values("churn_probability", ascending=False)
     preds.to_csv(OUT / "predictions.csv", index=False)
 
-    cols = ["model", "valid_pr_auc", "test_pr_auc", "test_roc_auc", "test_recall_top10",
-            "test_lift_top10", "test_recall", "test_precision", "test_f2"]
+    cols = ["model", "valid_pr_auc", "test_pr_auc", "test_roc_auc", "test_accuracy",
+            "test_balanced_accuracy", "test_recall", "test_precision", "test_f1", "test_recall_top10"]
     print("\nModel comparison (sorted by validation PR-AUC):")
     print(comparison[cols].to_string(index=False))
-    print(f"\nWinner: {winner}  |  decision threshold {thr:.3f} (max F2 on validation)")
+    print(f"\nWinner: {winner}  |  decision threshold {thr:.3f} (max F1 on validation)")
     print(f"Saved model to {MODELS / 'churn_model.joblib'}")
     print(f"Scored {len(preds):,} active customers -> outputs/predictions.csv")
     print(preds["risk_tier"].value_counts().reindex(["High", "Medium", "Low"]).to_string())

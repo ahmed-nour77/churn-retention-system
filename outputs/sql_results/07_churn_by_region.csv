@@ -1,7 +1,7 @@
 region,customers,churn_rate_pct
-Delta,2071,45.2
-Cairo,3842,44.3
-Giza,2088,44.1
-Alexandria,1808,43.4
-Upper Egypt,1225,42.5
-Canal,966,42.4
+Alexandria,2980,53.9
+Cairo,6349,53.6
+Upper Egypt,1980,52.4
+Canal,1591,52.1
+Giza,3620,52.0
+Delta,3480,51.2

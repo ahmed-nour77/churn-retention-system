@@ -188,8 +188,8 @@ def model_tab():
         html.Ul([
             html.Li("The model estimates the probability that an active customer cancels in the next 90 days."),
             html.Li("It was trained on quarterly snapshots of past customers and tested on a later period it never saw."),
-            html.Li("Contacting the top 10% riskiest customers reaches about 4x more churners than contacting a random 10%."),
-            html.Li("Use it to rank customers for retention, not as a yes/no verdict: part of churn is unpredictable."),
+            html.Li("Contacting the top 10% riskiest customers reaches almost 8 in 10 upcoming churners, about 8x more than a random 10%."),
+            html.Li("Churners usually disengage 3-5 months before cancelling, which is what the model detects and what gives the retention team time to act."),
         ], className="mb-0")]), className="shadow-sm"))
     return html.Div(parts, className="pt-3")
 

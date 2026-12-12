@@ -1,4 +1,4 @@
 contract_type,customers,churned,churn_rate_pct
-Monthly,6465,4262,65.9
-Quarterly,2457,698,28.4
-Annual,3078,313,10.2
+Monthly,10850,8097,74.6
+Quarterly,4023,1684,41.9
+Annual,5127,757,14.8
